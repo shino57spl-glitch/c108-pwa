@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ja">
+<head><meta charset="utf-8"><title>C108 core tests</title></head>
+<body>
+  <h1>C108 core tests</h1>
+  <pre id="result">RUNNING</pre>
+  <script src="../core.js"></script>
+  <script>
+    (function () {
+      const C = window.C108Core;
+      const out = [];
+      let passed = 0;
+      let failed = 0;
+      function assert(condition, message) { if (!condition) throw new Error(message); }
+      function test(name, fn) {
+        try { fn(); passed += 1; out.push('PASS ' + name); }
+        catch (error) { failed += 1; out.push('FAIL ' + name + ': ' + error.message); }
+      }
+      function fresh() {
+        return C.createState([
+          { id: 'a', order: 1, type: 'サークル', placement: '東A01a', name: 'A' },
+          { id: 'b', order: 2, type: 'サークル', placement: '東A02a', name: 'B' },
+          { id: 'c', order: 3, type: 'サークル', placement: '東A03a', name: 'C' }
+        ]);
+      }
+      const t1 = new Date('2026-08-15T02:00:00.000Z');
+      const t2 = new Date('2026-08-15T02:05:00.000Z');
+
+      test('1 通常の到着→回収', () => {
+        const s = fresh(); C.applyAction(s, { type: 'arrive', id: 'a' }, t1); C.applyAction(s, { type: 'collect', id: 'a' }, t2);
+        assert(s.route[0].arrivedAt === t1.toISOString(), '到着時刻'); assert(s.route[0].collectedAt === t2.toISOString(), '回収時刻');
+      });
+      test('2 到着→列人数→回収', () => {
+        const s = fresh(); C.applyAction(s, { type: 'arrive', id: 'a' }, t1); C.applyAction(s, { type: 'set-queue', id: 'a', value: '48' }, t1); C.applyAction(s, { type: 'collect', id: 'a' }, t2);
+        assert(s.route[0].queueCount === '48', '列人数');
+      });
+      test('3 未到着からスキップ', () => {
+        const s = fresh(); C.applyAction(s, { type: 'skip', id: 'a' }, t1);
+        assert(s.route[0].skipped && s.route[0].skipReason === '不明', 'skip状態');
+      });
+      test('4 後回し→後から到着→回収', () => {
+        const s = fresh(); C.applyAction(s, { type: 'skip', id: 'a' }, t1); C.applyAction(s, { type: 'cycle-skip', id: 'a' }, t1); C.applyAction(s, { type: 'arrive', id: 'a' }, t1); C.applyAction(s, { type: 'collect', id: 'a' }, t2);
+        assert(!s.route[0].skipped && s.route[0].collectedAt, '回収可能'); assert(s.route[0].skipHistory[0].reason === '後回し', '履歴保持');
+      });
+      test('5 予定外到着→回収', () => {
+        const s = fresh(); C.applyAction(s, { type: 'add-unplanned' }, t1); const u = s.route[s.route.length - 1]; C.applyAction(s, { type: 'collect', id: u.id }, t2);
+        assert(u.unplanned && u.name === '予定外 #1' && u.collectedAt, '予定外記録');
+      });
+      test('6 誤操作→取消', () => {
+        const s = fresh(); C.applyAction(s, { type: 'arrive', id: 'a' }, t1); C.undo(s);
+        assert(!s.route[0].arrivedAt, '到着取消');
+      });
+      test('7 再読み込み相当のJSON復元', () => {
+        const s = fresh(); C.applyAction(s, { type: 'arrive', id: 'a' }, t1); const restored = C.normalizeState(JSON.parse(JSON.stringify(s)));
+        assert(restored.route[0].arrivedAt === t1.toISOString() && restored.startedAt, '復元');
+      });
+      test('8 PWA再起動相当で予定外・列人数も復元', () => {
+        const s = fresh(); C.applyAction(s, { type: 'add-unplanned' }, t1); const u = s.route.at(-1); C.applyAction(s, { type: 'set-queue', id: u.id, value: '120' }, t1);
+        const restored = C.normalizeState(JSON.parse(JSON.stringify(s))); assert(restored.route.at(-1).queueCount === '120' && restored.unplannedCounter === 1, '完全復元');
+      });
+      test('9 オフライン用アプリシェルの状態形式', () => {
+        const s = fresh(); assert(s.version === 1 && Array.isArray(s.route), '保存形式');
+      });
+      test('10 操作を飛ばして後続項目で再開', () => {
+        const s = fresh(); C.applyAction(s, { type: 'arrive', id: 'c' }, t1);
+        assert(!s.route[0].arrivedAt && !s.route[1].skipped && C.currentItem(s).id === 'c', '途中を推定しない');
+      });
+      test('11 CSV入力・記録出力', () => {
+        const route = C.parseCsv('\uFEFF順番,種別,配置,サークル名,表示用メモ\r\n1,サークル,東A01a,"名前, A",メモ');
+        const s = C.createState(route); C.applyAction(s, { type: 'arrive', id: route[0].id }, t1); const csv = C.exportCsv(s);
+        assert(route[0].name === '名前, A' && csv.includes('到着時刻') && csv.includes(t1.toISOString()), 'CSV往復');
+      });
+      test('スキップ理由が循環する', () => {
+        const s = fresh(); C.applyAction(s, { type: 'skip', id: 'a' }, t1); C.applyAction(s, { type: 'cycle-skip', id: 'a' }, t1); C.applyAction(s, { type: 'cycle-skip', id: 'a' }, t1); C.applyAction(s, { type: 'cycle-skip', id: 'a' }, t1);
+        assert(s.route[0].skipReason === '不明', '循環');
+      });
+      test('不正列人数は状態とUndoを汚さない', () => {
+        const s = fresh(); let threw = false; try { C.applyAction(s, { type: 'set-queue', id: 'a', value: '-1' }, t1); } catch (_) { threw = true; }
+        assert(threw && s.undo.length === 0 && s.route[0].queueCount === '', '入力検証');
+      });
+
+      const result = document.getElementById('result');
+      result.textContent = `RESULT ${failed === 0 ? 'PASS' : 'FAIL'}: ${passed} passed, ${failed} failed\n` + out.join('\n');
+      result.dataset.status = failed === 0 ? 'pass' : 'fail';
+      document.title = failed === 0 ? 'PASS C108 core tests' : 'FAIL C108 core tests';
+    })();
+  </script>
+</body>
+</html>

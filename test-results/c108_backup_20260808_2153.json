@@ -1,0 +1,1089 @@
+{
+  "version": 1,
+  "startedAt": "2026-08-08T12:53:17.031Z",
+  "activeItemId": null,
+  "cursor": 6,
+  "unplannedCounter": 1,
+  "route": [
+    {
+      "id": "route-mskdjs3a-1-2ear0",
+      "order": 1,
+      "type": "行動",
+      "placement": "東入口",
+      "name": "入場",
+      "memo": "サンプル項目",
+      "unplanned": false,
+      "arrivedAt": "2026-08-08T12:53:17.089Z",
+      "collectedAt": "2026-08-08T12:53:17.143Z",
+      "queueCount": "",
+      "skipped": false,
+      "skipReason": "不明",
+      "skipHistory": []
+    },
+    {
+      "id": "route-mskdjs3a-2-g337a",
+      "order": 2,
+      "type": "サークル",
+      "placement": "東A01a",
+      "name": "サンプルサークルA",
+      "memo": "新刊セット",
+      "unplanned": false,
+      "arrivedAt": "2026-08-08T12:53:17.198Z",
+      "collectedAt": "2026-08-08T12:53:17.405Z",
+      "queueCount": "48",
+      "skipped": false,
+      "skipReason": "不明",
+      "skipHistory": []
+    },
+    {
+      "id": "route-mskdjs3a-3-7sogk",
+      "order": 3,
+      "type": "サークル",
+      "placement": "東B12b",
+      "name": "サンプルサークルB",
+      "memo": "",
+      "unplanned": false,
+      "arrivedAt": null,
+      "collectedAt": null,
+      "queueCount": "",
+      "skipped": true,
+      "skipReason": "完売",
+      "skipHistory": [
+        {
+          "at": "2026-08-08T12:53:17.454Z",
+          "reason": "完売"
+        }
+      ]
+    },
+    {
+      "id": "route-mskdjs3a-4-n1yww",
+      "order": 4,
+      "type": "移動",
+      "placement": "東→西",
+      "name": "東西移動",
+      "memo": "移動開始・完了を記録",
+      "unplanned": false,
+      "arrivedAt": null,
+      "collectedAt": null,
+      "queueCount": "",
+      "skipped": false,
+      "skipReason": "不明",
+      "skipHistory": []
+    },
+    {
+      "id": "route-mskdjs3a-5-lwi6j",
+      "order": 5,
+      "type": "サークル",
+      "placement": "西め34a",
+      "name": "サンプルサークルC",
+      "memo": "完売注意",
+      "unplanned": false,
+      "arrivedAt": null,
+      "collectedAt": null,
+      "queueCount": "",
+      "skipped": false,
+      "skipReason": "不明",
+      "skipHistory": []
+    },
+    {
+      "id": "unplanned-mskdjsqz-1-kwxim",
+      "order": 6,
+      "type": "サークル",
+      "placement": "予定外",
+      "name": "予定外 #1",
+      "memo": "帰宅後に詳細を復元",
+      "unplanned": true,
+      "arrivedAt": "2026-08-08T12:53:17.771Z",
+      "collectedAt": "2026-08-08T12:53:17.831Z",
+      "queueCount": "",
+      "skipped": false,
+      "skipReason": "不明",
+      "skipHistory": []
+    }
+  ],
+  "undo": [
+    {
+      "label": "巡回開始",
+      "saved": {
+        "startedAt": null,
+        "activeItemId": null,
+        "cursor": 0,
+        "unplannedCounter": 0,
+        "route": [
+          {
+            "id": "route-mskdjs3a-1-2ear0",
+            "order": 1,
+            "type": "行動",
+            "placement": "東入口",
+            "name": "入場",
+            "memo": "サンプル項目",
+            "unplanned": false,
+            "arrivedAt": null,
+            "collectedAt": null,
+            "queueCount": "",
+            "skipped": false,
+            "skipReason": "不明",
+            "skipHistory": []
+          },
+          {
+            "id": "route-mskdjs3a-2-g337a",
+            "order": 2,
+            "type": "サークル",
+            "placement": "東A01a",
+            "name": "サンプルサークルA",
+            "memo": "新刊セット",
+            "unplanned": false,
+            "arrivedAt": null,
+            "collectedAt": null,
+            "queueCount": "",
+            "skipped": false,
+            "skipReason": "不明",
+            "skipHistory": []
+          },
+          {
+            "id": "route-mskdjs3a-3-7sogk",
+            "order": 3,
+            "type": "サークル",
+            "placement": "東B12b",
+            "name": "サンプルサークルB",
+            "memo": "",
+            "unplanned": false,
+            "arrivedAt": null,
+            "collectedAt": null,
+            "queueCount": "",
+            "skipped": false,
+            "skipReason": "不明",
+            "skipHistory": []
+          },
+          {
+            "id": "route-mskdjs3a-4-n1yww",
+            "order": 4,
+            "type": "移動",
+            "placement": "東→西",
+            "name": "東西移動",
+            "memo": "移動開始・完了を記録",
+            "unplanned": false,
+            "arrivedAt": null,
+            "collectedAt": null,
+            "queueCount": "",
+            "skipped": false,
+            "skipReason": "不明",
+            "skipHistory": []
+          },
+          {
+            "id": "route-mskdjs3a-5-lwi6j",
+            "order": 5,
+            "type": "サークル",
+            "placement": "西め34a",
+            "name": "サンプルサークルC",
+            "memo": "完売注意",
+            "unplanned": false,
+            "arrivedAt": null,
+            "collectedAt": null,
+            "queueCount": "",
+            "skipped": false,
+            "skipReason": "不明",
+            "skipHistory": []
+          }
+        ]
+      }
+    },
+    {
+      "label": "開始",
+      "saved": {
+        "startedAt": "2026-08-08T12:53:17.031Z",
+        "activeItemId": null,
+        "cursor": 0,
+        "unplannedCounter": 0,
+        "route": [
+          {
+            "id": "route-mskdjs3a-1-2ear0",
+            "order": 1,
+            "type": "行動",
+            "placement": "東入口",
+            "name": "入場",
+            "memo": "サンプル項目",
+            "unplanned": false,
+            "arrivedAt": null,
+            "collectedAt": null,
+            "queueCount": "",
+            "skipped": false,
+            "skipReason": "不明",
+            "skipHistory": []
+          },
+          {
+            "id": "route-mskdjs3a-2-g337a",
+            "order": 2,
+            "type": "サークル",
+            "placement": "東A01a",
+            "name": "サンプルサークルA",
+            "memo": "新刊セット",
+            "unplanned": false,
+            "arrivedAt": null,
+            "collectedAt": null,
+            "queueCount": "",
+            "skipped": false,
+            "skipReason": "不明",
+            "skipHistory": []
+          },
+          {
+            "id": "route-mskdjs3a-3-7sogk",
+            "order": 3,
+            "type": "サークル",
+            "placement": "東B12b",
+            "name": "サンプルサークルB",
+            "memo": "",
+            "unplanned": false,
+            "arrivedAt": null,
+            "collectedAt": null,
+            "queueCount": "",
+            "skipped": false,
+            "skipReason": "不明",
+            "skipHistory": []
+          },
+          {
+            "id": "route-mskdjs3a-4-n1yww",
+            "order": 4,
+            "type": "移動",
+            "placement": "東→西",
+            "name": "東西移動",
+            "memo": "移動開始・完了を記録",
+            "unplanned": false,
+            "arrivedAt": null,
+            "collectedAt": null,
+            "queueCount": "",
+            "skipped": false,
+            "skipReason": "不明",
+            "skipHistory": []
+          },
+          {
+            "id": "route-mskdjs3a-5-lwi6j",
+            "order": 5,
+            "type": "サークル",
+            "placement": "西め34a",
+            "name": "サンプルサークルC",
+            "memo": "完売注意",
+            "unplanned": false,
+            "arrivedAt": null,
+            "collectedAt": null,
+            "queueCount": "",
+            "skipped": false,
+            "skipReason": "不明",
+            "skipHistory": []
+          }
+        ]
+      }
+    },
+    {
+      "label": "完了",
+      "saved": {
+        "startedAt": "2026-08-08T12:53:17.031Z",
+        "activeItemId": "route-mskdjs3a-1-2ear0",
+        "cursor": 0,
+        "unplannedCounter": 0,
+        "route": [
+          {
+            "id": "route-mskdjs3a-1-2ear0",
+            "order": 1,
+            "type": "行動",
+            "placement": "東入口",
+            "name": "入場",
+            "memo": "サンプル項目",
+            "unplanned": false,
+            "arrivedAt": "2026-08-08T12:53:17.089Z",
+            "collectedAt": null,
+            "queueCount": "",
+            "skipped": false,
+            "skipReason": "不明",
+            "skipHistory": []
+          },
+          {
+            "id": "route-mskdjs3a-2-g337a",
+            "order": 2,
+            "type": "サークル",
+            "placement": "東A01a",
+            "name": "サンプルサークルA",
+            "memo": "新刊セット",
+            "unplanned": false,
+            "arrivedAt": null,
+            "collectedAt": null,
+            "queueCount": "",
+            "skipped": false,
+            "skipReason": "不明",
+            "skipHistory": []
+          },
+          {
+            "id": "route-mskdjs3a-3-7sogk",
+            "order": 3,
+            "type": "サークル",
+            "placement": "東B12b",
+            "name": "サンプルサークルB",
+            "memo": "",
+            "unplanned": false,
+            "arrivedAt": null,
+            "collectedAt": null,
+            "queueCount": "",
+            "skipped": false,
+            "skipReason": "不明",
+            "skipHistory": []
+          },
+          {
+            "id": "route-mskdjs3a-4-n1yww",
+            "order": 4,
+            "type": "移動",
+            "placement": "東→西",
+            "name": "東西移動",
+            "memo": "移動開始・完了を記録",
+            "unplanned": false,
+            "arrivedAt": null,
+            "collectedAt": null,
+            "queueCount": "",
+            "skipped": false,
+            "skipReason": "不明",
+            "skipHistory": []
+          },
+          {
+            "id": "route-mskdjs3a-5-lwi6j",
+            "order": 5,
+            "type": "サークル",
+            "placement": "西め34a",
+            "name": "サンプルサークルC",
+            "memo": "完売注意",
+            "unplanned": false,
+            "arrivedAt": null,
+            "collectedAt": null,
+            "queueCount": "",
+            "skipped": false,
+            "skipReason": "不明",
+            "skipHistory": []
+          }
+        ]
+      }
+    },
+    {
+      "label": "到着",
+      "saved": {
+        "startedAt": "2026-08-08T12:53:17.031Z",
+        "activeItemId": null,
+        "cursor": 1,
+        "unplannedCounter": 0,
+        "route": [
+          {
+            "id": "route-mskdjs3a-1-2ear0",
+            "order": 1,
+            "type": "行動",
+            "placement": "東入口",
+            "name": "入場",
+            "memo": "サンプル項目",
+            "unplanned": false,
+            "arrivedAt": "2026-08-08T12:53:17.089Z",
+            "collectedAt": "2026-08-08T12:53:17.143Z",
+            "queueCount": "",
+            "skipped": false,
+            "skipReason": "不明",
+            "skipHistory": []
+          },
+          {
+            "id": "route-mskdjs3a-2-g337a",
+            "order": 2,
+            "type": "サークル",
+            "placement": "東A01a",
+            "name": "サンプルサークルA",
+            "memo": "新刊セット",
+            "unplanned": false,
+            "arrivedAt": null,
+            "collectedAt": null,
+            "queueCount": "",
+            "skipped": false,
+            "skipReason": "不明",
+            "skipHistory": []
+          },
+          {
+            "id": "route-mskdjs3a-3-7sogk",
+            "order": 3,
+            "type": "サークル",
+            "placement": "東B12b",
+            "name": "サンプルサークルB",
+            "memo": "",
+            "unplanned": false,
+            "arrivedAt": null,
+            "collectedAt": null,
+            "queueCount": "",
+            "skipped": false,
+            "skipReason": "不明",
+            "skipHistory": []
+          },
+          {
+            "id": "route-mskdjs3a-4-n1yww",
+            "order": 4,
+            "type": "移動",
+            "placement": "東→西",
+            "name": "東西移動",
+            "memo": "移動開始・完了を記録",
+            "unplanned": false,
+            "arrivedAt": null,
+            "collectedAt": null,
+            "queueCount": "",
+            "skipped": false,
+            "skipReason": "不明",
+            "skipHistory": []
+          },
+          {
+            "id": "route-mskdjs3a-5-lwi6j",
+            "order": 5,
+            "type": "サークル",
+            "placement": "西め34a",
+            "name": "サンプルサークルC",
+            "memo": "完売注意",
+            "unplanned": false,
+            "arrivedAt": null,
+            "collectedAt": null,
+            "queueCount": "",
+            "skipped": false,
+            "skipReason": "不明",
+            "skipHistory": []
+          }
+        ]
+      }
+    },
+    {
+      "label": "列人数変更",
+      "saved": {
+        "startedAt": "2026-08-08T12:53:17.031Z",
+        "activeItemId": "route-mskdjs3a-2-g337a",
+        "cursor": 1,
+        "unplannedCounter": 0,
+        "route": [
+          {
+            "id": "route-mskdjs3a-1-2ear0",
+            "order": 1,
+            "type": "行動",
+            "placement": "東入口",
+            "name": "入場",
+            "memo": "サンプル項目",
+            "unplanned": false,
+            "arrivedAt": "2026-08-08T12:53:17.089Z",
+            "collectedAt": "2026-08-08T12:53:17.143Z",
+            "queueCount": "",
+            "skipped": false,
+            "skipReason": "不明",
+            "skipHistory": []
+          },
+          {
+            "id": "route-mskdjs3a-2-g337a",
+            "order": 2,
+            "type": "サークル",
+            "placement": "東A01a",
+            "name": "サンプルサークルA",
+            "memo": "新刊セット",
+            "unplanned": false,
+            "arrivedAt": "2026-08-08T12:53:17.198Z",
+            "collectedAt": null,
+            "queueCount": "",
+            "skipped": false,
+            "skipReason": "不明",
+            "skipHistory": []
+          },
+          {
+            "id": "route-mskdjs3a-3-7sogk",
+            "order": 3,
+            "type": "サークル",
+            "placement": "東B12b",
+            "name": "サンプルサークルB",
+            "memo": "",
+            "unplanned": false,
+            "arrivedAt": null,
+            "collectedAt": null,
+            "queueCount": "",
+            "skipped": false,
+            "skipReason": "不明",
+            "skipHistory": []
+          },
+          {
+            "id": "route-mskdjs3a-4-n1yww",
+            "order": 4,
+            "type": "移動",
+            "placement": "東→西",
+            "name": "東西移動",
+            "memo": "移動開始・完了を記録",
+            "unplanned": false,
+            "arrivedAt": null,
+            "collectedAt": null,
+            "queueCount": "",
+            "skipped": false,
+            "skipReason": "不明",
+            "skipHistory": []
+          },
+          {
+            "id": "route-mskdjs3a-5-lwi6j",
+            "order": 5,
+            "type": "サークル",
+            "placement": "西め34a",
+            "name": "サンプルサークルC",
+            "memo": "完売注意",
+            "unplanned": false,
+            "arrivedAt": null,
+            "collectedAt": null,
+            "queueCount": "",
+            "skipped": false,
+            "skipReason": "不明",
+            "skipHistory": []
+          }
+        ]
+      }
+    },
+    {
+      "label": "回収",
+      "saved": {
+        "startedAt": "2026-08-08T12:53:17.031Z",
+        "activeItemId": "route-mskdjs3a-2-g337a",
+        "cursor": 1,
+        "unplannedCounter": 0,
+        "route": [
+          {
+            "id": "route-mskdjs3a-1-2ear0",
+            "order": 1,
+            "type": "行動",
+            "placement": "東入口",
+            "name": "入場",
+            "memo": "サンプル項目",
+            "unplanned": false,
+            "arrivedAt": "2026-08-08T12:53:17.089Z",
+            "collectedAt": "2026-08-08T12:53:17.143Z",
+            "queueCount": "",
+            "skipped": false,
+            "skipReason": "不明",
+            "skipHistory": []
+          },
+          {
+            "id": "route-mskdjs3a-2-g337a",
+            "order": 2,
+            "type": "サークル",
+            "placement": "東A01a",
+            "name": "サンプルサークルA",
+            "memo": "新刊セット",
+            "unplanned": false,
+            "arrivedAt": "2026-08-08T12:53:17.198Z",
+            "collectedAt": null,
+            "queueCount": "48",
+            "skipped": false,
+            "skipReason": "不明",
+            "skipHistory": []
+          },
+          {
+            "id": "route-mskdjs3a-3-7sogk",
+            "order": 3,
+            "type": "サークル",
+            "placement": "東B12b",
+            "name": "サンプルサークルB",
+            "memo": "",
+            "unplanned": false,
+            "arrivedAt": null,
+            "collectedAt": null,
+            "queueCount": "",
+            "skipped": false,
+            "skipReason": "不明",
+            "skipHistory": []
+          },
+          {
+            "id": "route-mskdjs3a-4-n1yww",
+            "order": 4,
+            "type": "移動",
+            "placement": "東→西",
+            "name": "東西移動",
+            "memo": "移動開始・完了を記録",
+            "unplanned": false,
+            "arrivedAt": null,
+            "collectedAt": null,
+            "queueCount": "",
+            "skipped": false,
+            "skipReason": "不明",
+            "skipHistory": []
+          },
+          {
+            "id": "route-mskdjs3a-5-lwi6j",
+            "order": 5,
+            "type": "サークル",
+            "placement": "西め34a",
+            "name": "サンプルサークルC",
+            "memo": "完売注意",
+            "unplanned": false,
+            "arrivedAt": null,
+            "collectedAt": null,
+            "queueCount": "",
+            "skipped": false,
+            "skipReason": "不明",
+            "skipHistory": []
+          }
+        ]
+      }
+    },
+    {
+      "label": "スキップ",
+      "saved": {
+        "startedAt": "2026-08-08T12:53:17.031Z",
+        "activeItemId": null,
+        "cursor": 2,
+        "unplannedCounter": 0,
+        "route": [
+          {
+            "id": "route-mskdjs3a-1-2ear0",
+            "order": 1,
+            "type": "行動",
+            "placement": "東入口",
+            "name": "入場",
+            "memo": "サンプル項目",
+            "unplanned": false,
+            "arrivedAt": "2026-08-08T12:53:17.089Z",
+            "collectedAt": "2026-08-08T12:53:17.143Z",
+            "queueCount": "",
+            "skipped": false,
+            "skipReason": "不明",
+            "skipHistory": []
+          },
+          {
+            "id": "route-mskdjs3a-2-g337a",
+            "order": 2,
+            "type": "サークル",
+            "placement": "東A01a",
+            "name": "サンプルサークルA",
+            "memo": "新刊セット",
+            "unplanned": false,
+            "arrivedAt": "2026-08-08T12:53:17.198Z",
+            "collectedAt": "2026-08-08T12:53:17.405Z",
+            "queueCount": "48",
+            "skipped": false,
+            "skipReason": "不明",
+            "skipHistory": []
+          },
+          {
+            "id": "route-mskdjs3a-3-7sogk",
+            "order": 3,
+            "type": "サークル",
+            "placement": "東B12b",
+            "name": "サンプルサークルB",
+            "memo": "",
+            "unplanned": false,
+            "arrivedAt": null,
+            "collectedAt": null,
+            "queueCount": "",
+            "skipped": false,
+            "skipReason": "不明",
+            "skipHistory": []
+          },
+          {
+            "id": "route-mskdjs3a-4-n1yww",
+            "order": 4,
+            "type": "移動",
+            "placement": "東→西",
+            "name": "東西移動",
+            "memo": "移動開始・完了を記録",
+            "unplanned": false,
+            "arrivedAt": null,
+            "collectedAt": null,
+            "queueCount": "",
+            "skipped": false,
+            "skipReason": "不明",
+            "skipHistory": []
+          },
+          {
+            "id": "route-mskdjs3a-5-lwi6j",
+            "order": 5,
+            "type": "サークル",
+            "placement": "西め34a",
+            "name": "サンプルサークルC",
+            "memo": "完売注意",
+            "unplanned": false,
+            "arrivedAt": null,
+            "collectedAt": null,
+            "queueCount": "",
+            "skipped": false,
+            "skipReason": "不明",
+            "skipHistory": []
+          }
+        ]
+      }
+    },
+    {
+      "label": "不明 →",
+      "saved": {
+        "startedAt": "2026-08-08T12:53:17.031Z",
+        "activeItemId": null,
+        "cursor": 3,
+        "unplannedCounter": 0,
+        "route": [
+          {
+            "id": "route-mskdjs3a-1-2ear0",
+            "order": 1,
+            "type": "行動",
+            "placement": "東入口",
+            "name": "入場",
+            "memo": "サンプル項目",
+            "unplanned": false,
+            "arrivedAt": "2026-08-08T12:53:17.089Z",
+            "collectedAt": "2026-08-08T12:53:17.143Z",
+            "queueCount": "",
+            "skipped": false,
+            "skipReason": "不明",
+            "skipHistory": []
+          },
+          {
+            "id": "route-mskdjs3a-2-g337a",
+            "order": 2,
+            "type": "サークル",
+            "placement": "東A01a",
+            "name": "サンプルサークルA",
+            "memo": "新刊セット",
+            "unplanned": false,
+            "arrivedAt": "2026-08-08T12:53:17.198Z",
+            "collectedAt": "2026-08-08T12:53:17.405Z",
+            "queueCount": "48",
+            "skipped": false,
+            "skipReason": "不明",
+            "skipHistory": []
+          },
+          {
+            "id": "route-mskdjs3a-3-7sogk",
+            "order": 3,
+            "type": "サークル",
+            "placement": "東B12b",
+            "name": "サンプルサークルB",
+            "memo": "",
+            "unplanned": false,
+            "arrivedAt": null,
+            "collectedAt": null,
+            "queueCount": "",
+            "skipped": true,
+            "skipReason": "不明",
+            "skipHistory": [
+              {
+                "at": "2026-08-08T12:53:17.454Z",
+                "reason": "完売"
+              }
+            ]
+          },
+          {
+            "id": "route-mskdjs3a-4-n1yww",
+            "order": 4,
+            "type": "移動",
+            "placement": "東→西",
+            "name": "東西移動",
+            "memo": "移動開始・完了を記録",
+            "unplanned": false,
+            "arrivedAt": null,
+            "collectedAt": null,
+            "queueCount": "",
+            "skipped": false,
+            "skipReason": "不明",
+            "skipHistory": []
+          },
+          {
+            "id": "route-mskdjs3a-5-lwi6j",
+            "order": 5,
+            "type": "サークル",
+            "placement": "西め34a",
+            "name": "サンプルサークルC",
+            "memo": "完売注意",
+            "unplanned": false,
+            "arrivedAt": null,
+            "collectedAt": null,
+            "queueCount": "",
+            "skipped": false,
+            "skipReason": "不明",
+            "skipHistory": []
+          }
+        ]
+      }
+    },
+    {
+      "label": "後回し →",
+      "saved": {
+        "startedAt": "2026-08-08T12:53:17.031Z",
+        "activeItemId": null,
+        "cursor": 3,
+        "unplannedCounter": 0,
+        "route": [
+          {
+            "id": "route-mskdjs3a-1-2ear0",
+            "order": 1,
+            "type": "行動",
+            "placement": "東入口",
+            "name": "入場",
+            "memo": "サンプル項目",
+            "unplanned": false,
+            "arrivedAt": "2026-08-08T12:53:17.089Z",
+            "collectedAt": "2026-08-08T12:53:17.143Z",
+            "queueCount": "",
+            "skipped": false,
+            "skipReason": "不明",
+            "skipHistory": []
+          },
+          {
+            "id": "route-mskdjs3a-2-g337a",
+            "order": 2,
+            "type": "サークル",
+            "placement": "東A01a",
+            "name": "サンプルサークルA",
+            "memo": "新刊セット",
+            "unplanned": false,
+            "arrivedAt": "2026-08-08T12:53:17.198Z",
+            "collectedAt": "2026-08-08T12:53:17.405Z",
+            "queueCount": "48",
+            "skipped": false,
+            "skipReason": "不明",
+            "skipHistory": []
+          },
+          {
+            "id": "route-mskdjs3a-3-7sogk",
+            "order": 3,
+            "type": "サークル",
+            "placement": "東B12b",
+            "name": "サンプルサークルB",
+            "memo": "",
+            "unplanned": false,
+            "arrivedAt": null,
+            "collectedAt": null,
+            "queueCount": "",
+            "skipped": true,
+            "skipReason": "後回し",
+            "skipHistory": [
+              {
+                "at": "2026-08-08T12:53:17.454Z",
+                "reason": "完売"
+              }
+            ]
+          },
+          {
+            "id": "route-mskdjs3a-4-n1yww",
+            "order": 4,
+            "type": "移動",
+            "placement": "東→西",
+            "name": "東西移動",
+            "memo": "移動開始・完了を記録",
+            "unplanned": false,
+            "arrivedAt": null,
+            "collectedAt": null,
+            "queueCount": "",
+            "skipped": false,
+            "skipReason": "不明",
+            "skipHistory": []
+          },
+          {
+            "id": "route-mskdjs3a-5-lwi6j",
+            "order": 5,
+            "type": "サークル",
+            "placement": "西め34a",
+            "name": "サンプルサークルC",
+            "memo": "完売注意",
+            "unplanned": false,
+            "arrivedAt": null,
+            "collectedAt": null,
+            "queueCount": "",
+            "skipped": false,
+            "skipReason": "不明",
+            "skipHistory": []
+          }
+        ]
+      }
+    },
+    {
+      "label": "予定外到着",
+      "saved": {
+        "startedAt": "2026-08-08T12:53:17.031Z",
+        "activeItemId": null,
+        "cursor": 3,
+        "unplannedCounter": 0,
+        "route": [
+          {
+            "id": "route-mskdjs3a-1-2ear0",
+            "order": 1,
+            "type": "行動",
+            "placement": "東入口",
+            "name": "入場",
+            "memo": "サンプル項目",
+            "unplanned": false,
+            "arrivedAt": "2026-08-08T12:53:17.089Z",
+            "collectedAt": "2026-08-08T12:53:17.143Z",
+            "queueCount": "",
+            "skipped": false,
+            "skipReason": "不明",
+            "skipHistory": []
+          },
+          {
+            "id": "route-mskdjs3a-2-g337a",
+            "order": 2,
+            "type": "サークル",
+            "placement": "東A01a",
+            "name": "サンプルサークルA",
+            "memo": "新刊セット",
+            "unplanned": false,
+            "arrivedAt": "2026-08-08T12:53:17.198Z",
+            "collectedAt": "2026-08-08T12:53:17.405Z",
+            "queueCount": "48",
+            "skipped": false,
+            "skipReason": "不明",
+            "skipHistory": []
+          },
+          {
+            "id": "route-mskdjs3a-3-7sogk",
+            "order": 3,
+            "type": "サークル",
+            "placement": "東B12b",
+            "name": "サンプルサークルB",
+            "memo": "",
+            "unplanned": false,
+            "arrivedAt": null,
+            "collectedAt": null,
+            "queueCount": "",
+            "skipped": true,
+            "skipReason": "完売",
+            "skipHistory": [
+              {
+                "at": "2026-08-08T12:53:17.454Z",
+                "reason": "完売"
+              }
+            ]
+          },
+          {
+            "id": "route-mskdjs3a-4-n1yww",
+            "order": 4,
+            "type": "移動",
+            "placement": "東→西",
+            "name": "東西移動",
+            "memo": "移動開始・完了を記録",
+            "unplanned": false,
+            "arrivedAt": null,
+            "collectedAt": null,
+            "queueCount": "",
+            "skipped": false,
+            "skipReason": "不明",
+            "skipHistory": []
+          },
+          {
+            "id": "route-mskdjs3a-5-lwi6j",
+            "order": 5,
+            "type": "サークル",
+            "placement": "西め34a",
+            "name": "サンプルサークルC",
+            "memo": "完売注意",
+            "unplanned": false,
+            "arrivedAt": null,
+            "collectedAt": null,
+            "queueCount": "",
+            "skipped": false,
+            "skipReason": "不明",
+            "skipHistory": []
+          }
+        ]
+      }
+    },
+    {
+      "label": "回収",
+      "saved": {
+        "startedAt": "2026-08-08T12:53:17.031Z",
+        "activeItemId": "unplanned-mskdjsqz-1-kwxim",
+        "cursor": 5,
+        "unplannedCounter": 1,
+        "route": [
+          {
+            "id": "route-mskdjs3a-1-2ear0",
+            "order": 1,
+            "type": "行動",
+            "placement": "東入口",
+            "name": "入場",
+            "memo": "サンプル項目",
+            "unplanned": false,
+            "arrivedAt": "2026-08-08T12:53:17.089Z",
+            "collectedAt": "2026-08-08T12:53:17.143Z",
+            "queueCount": "",
+            "skipped": false,
+            "skipReason": "不明",
+            "skipHistory": []
+          },
+          {
+            "id": "route-mskdjs3a-2-g337a",
+            "order": 2,
+            "type": "サークル",
+            "placement": "東A01a",
+            "name": "サンプルサークルA",
+            "memo": "新刊セット",
+            "unplanned": false,
+            "arrivedAt": "2026-08-08T12:53:17.198Z",
+            "collectedAt": "2026-08-08T12:53:17.405Z",
+            "queueCount": "48",
+            "skipped": false,
+            "skipReason": "不明",
+            "skipHistory": []
+          },
+          {
+            "id": "route-mskdjs3a-3-7sogk",
+            "order": 3,
+            "type": "サークル",
+            "placement": "東B12b",
+            "name": "サンプルサークルB",
+            "memo": "",
+            "unplanned": false,
+            "arrivedAt": null,
+            "collectedAt": null,
+            "queueCount": "",
+            "skipped": true,
+            "skipReason": "完売",
+            "skipHistory": [
+              {
+                "at": "2026-08-08T12:53:17.454Z",
+                "reason": "完売"
+              }
+            ]
+          },
+          {
+            "id": "route-mskdjs3a-4-n1yww",
+            "order": 4,
+            "type": "移動",
+            "placement": "東→西",
+            "name": "東西移動",
+            "memo": "移動開始・完了を記録",
+            "unplanned": false,
+            "arrivedAt": null,
+            "collectedAt": null,
+            "queueCount": "",
+            "skipped": false,
+            "skipReason": "不明",
+            "skipHistory": []
+          },
+          {
+            "id": "route-mskdjs3a-5-lwi6j",
+            "order": 5,
+            "type": "サークル",
+            "placement": "西め34a",
+            "name": "サンプルサークルC",
+            "memo": "完売注意",
+            "unplanned": false,
+            "arrivedAt": null,
+            "collectedAt": null,
+            "queueCount": "",
+            "skipped": false,
+            "skipReason": "不明",
+            "skipHistory": []
+          },
+          {
+            "id": "unplanned-mskdjsqz-1-kwxim",
+            "order": 6,
+            "type": "サークル",
+            "placement": "予定外",
+            "name": "予定外 #1",
+            "memo": "帰宅後に詳細を復元",
+            "unplanned": true,
+            "arrivedAt": "2026-08-08T12:53:17.771Z",
+            "collectedAt": null,
+            "queueCount": "",
+            "skipped": false,
+            "skipReason": "不明",
+            "skipHistory": []
+          }
+        ]
+      }
+    }
+  ],
+  "lastAction": "予定外 #1 回収",
+  "updatedAt": "2026-08-08T12:53:18.383Z"
+}
