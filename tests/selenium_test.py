@@ -73,6 +73,7 @@ def run() -> None:
     options = webdriver.EdgeOptions()
     options.add_argument("--no-first-run")
     options.add_argument("--disable-extensions")
+    options.add_argument("--disable-gpu")
     options.add_argument("--window-position=20,20")
     options.add_argument("--window-size=390,844")
     options.add_experimental_option(
@@ -94,9 +95,9 @@ def run() -> None:
 
         driver.get(f"{base_url}/tests/core-tests.html")
         result = wait.until(EC.presence_of_element_located((By.CSS_SELECTOR, "#result[data-status='pass']")))
-        if "13 passed, 0 failed" not in result.text:
+        if "23 passed, 0 failed" not in result.text:
             raise AssertionError(result.text)
-        passed.append("core-tests.html: 13 passed")
+        passed.append("core-tests.html: 23 passed")
 
         driver.get(f"{base_url}/index.html")
         driver.execute_script("localStorage.clear(); location.reload();")
@@ -124,6 +125,19 @@ def run() -> None:
         wait.until(EC.text_to_be_present_in_element((By.ID, "current-section"), "サンプルサークルA"))
         passed.append("行動の開始・完了")
 
+        driver.find_element(By.ID, "add-unplanned").click()
+        wait.until(EC.text_to_be_present_in_element((By.ID, "current-section"), "予定外 #1"))
+        unplanned_id = state(driver)["activeItemId"]
+        driver.find_element(By.CSS_SELECTOR, f"button[data-item-action='collect'][data-id='{unplanned_id}']").click()
+        wait.until(EC.text_to_be_present_in_element((By.ID, "current-section"), "サンプルサークルA"))
+        driver.find_element(By.CSS_SELECTOR, "button[data-view='route']").click()
+        wait.until(EC.presence_of_all_elements_located((By.CSS_SELECTOR, ".route-card")))
+        route_names = [element.text for element in driver.find_elements(By.CSS_SELECTOR, ".route-card .route-summary strong")]
+        if route_names[:3] != ["入場", "予定外 #1", "サンプルサークルA"]:
+            raise AssertionError(f"予定外の表示位置が不正です: {route_names}")
+        driver.find_element(By.CSS_SELECTOR, "button[data-view='main']").click()
+        passed.append("予定外割込・通常予定へ自動復帰・全ルート表示順")
+
         driver.find_element(By.CSS_SELECTOR, f"button[data-item-action='arrive'][data-id='{second_id}']").click()
         queue = wait.until(EC.presence_of_element_located((By.CSS_SELECTOR, f"input[data-queue-id='{second_id}']")))
         queue.send_keys("48")
@@ -150,14 +164,25 @@ def run() -> None:
         wait.until(lambda current_driver: item(state(current_driver), third_id)["skipReason"] == "完売")
         passed.append("未到着スキップ・理由変更")
 
+        fourth_id, fifth_id = loaded_route[3]["id"], loaded_route[4]["id"]
+        driver.find_element(By.CSS_SELECTOR, "button[data-filter='all']").click()
+        fourth_card = wait.until(EC.presence_of_element_located((By.CSS_SELECTOR, f".route-card[data-item-id='{fourth_id}']")))
+        driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", fourth_card)
+        fourth_card.find_element(By.TAG_NAME, "summary").click()
+        arrive_button = wait.until(EC.presence_of_element_located((By.CSS_SELECTOR, f"button[data-item-action='arrive'][data-id='{fourth_id}']")))
+        driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", arrive_button)
+        arrive_button.click()
+        collect_button = wait.until(EC.presence_of_element_located((By.CSS_SELECTOR, f"button[data-item-action='collect'][data-id='{fourth_id}']")))
+        driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", collect_button)
+        collect_button.click()
         driver.find_element(By.CSS_SELECTOR, "button[data-view='main']").click()
-        driver.find_element(By.ID, "add-unplanned").click()
-        wait.until(EC.text_to_be_present_in_element((By.ID, "current-section"), "予定外 #1"))
-        unplanned_id = state(driver)["activeItemId"]
-        driver.find_element(By.CSS_SELECTOR, f"button[data-item-action='collect'][data-id='{unplanned_id}']").click()
-        if not item(state(driver), unplanned_id)["collectedAt"]:
-            raise AssertionError("予定外回収が保存されていません")
-        passed.append("予定外到着・回収")
+        wait.until(lambda current_driver: state(current_driver)["activeItemId"] is None)
+        current_text = driver.find_element(By.ID, "current-section").text
+        if "サンプルサークルC" not in current_text or item(state(driver), first_id)["collectedAt"] is None:
+            raise AssertionError(f"全ルート再開後の後続表示が不正です: {current_text}")
+        if item(state(driver), fifth_id)["arrivedAt"] is not None:
+            raise AssertionError("後続予定が勝手に処理されました")
+        passed.append("全ルート途中再開・後続へ自動遷移")
 
         before_reload = state(driver)
         driver.refresh()

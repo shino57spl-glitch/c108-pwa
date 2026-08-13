@@ -59,7 +59,7 @@
         const restored = C.normalizeState(JSON.parse(JSON.stringify(s))); assert(restored.route.at(-1).queueCount === '120' && restored.unplannedCounter === 1, '完全復元');
       });
       test('9 オフライン用アプリシェルの状態形式', () => {
-        const s = fresh(); assert(s.version === 1 && Array.isArray(s.route), '保存形式');
+        const s = fresh(); assert(s.version === 2 && Array.isArray(s.route), '保存形式');
       });
       test('10 操作を飛ばして後続項目で再開', () => {
         const s = fresh(); C.applyAction(s, { type: 'arrive', id: 'c' }, t1);
@@ -77,6 +77,62 @@
       test('不正列人数は状態とUndoを汚さない', () => {
         const s = fresh(); let threw = false; try { C.applyAction(s, { type: 'set-queue', id: 'a', value: '-1' }, t1); } catch (_) { threw = true; }
         assert(threw && s.undo.length === 0 && s.route[0].queueCount === '', '入力検証');
+      });
+      test('R1 予定外回収後に次の予定へ自動復帰', () => {
+        const s = fresh(); C.applyAction(s, { type: 'arrive', id: 'a' }, t1); C.applyAction(s, { type: 'collect', id: 'a' }, t2);
+        C.applyAction(s, { type: 'add-unplanned' }, t1); const u = s.route.find(item => item.unplanned); C.applyAction(s, { type: 'collect', id: u.id }, t2);
+        assert(C.currentItem(s).id === 'b', 'Bへ復帰');
+      });
+      test('R2 復帰した予定の回収後にさらに次へ進む', () => {
+        const s = fresh(); C.applyAction(s, { type: 'collect', id: 'a' }, t1); C.applyAction(s, { type: 'add-unplanned' }, t1);
+        const u = s.route.find(item => item.unplanned); C.applyAction(s, { type: 'collect', id: u.id }, t2); C.applyAction(s, { type: 'collect', id: 'b' }, t2);
+        assert(C.currentItem(s).id === 'c', 'Cへ進む');
+      });
+      test('R3 連続予定外は追加順を保って元の予定へ戻る', () => {
+        const s = fresh(); C.applyAction(s, { type: 'collect', id: 'a' }, t1);
+        C.applyAction(s, { type: 'add-unplanned' }, t1); let u = s.route.find(item => item.name === '予定外 #1'); C.applyAction(s, { type: 'collect', id: u.id }, t2);
+        C.applyAction(s, { type: 'add-unplanned' }, t1); u = s.route.find(item => item.name === '予定外 #2'); C.applyAction(s, { type: 'collect', id: u.id }, t2);
+        assert(C.currentItem(s).id === 'b', 'Bへ復帰');
+        assert(C.displayRoute(s).map(item => item.name).join(',') === 'A,予定外 #1,予定外 #2,B,C', '割込順');
+      });
+      test('R4 全ルート表示順で予定外が発生位置へ割り込む', () => {
+        const s = fresh(); C.applyAction(s, { type: 'collect', id: 'a' }, t1); C.applyAction(s, { type: 'add-unplanned' }, t1);
+        assert(C.displayRoute(s).map(item => item.id)[1] === s.activeItemId, 'AとBの間');
+      });
+      test('R5 全ルートから途中再開後は後続へ進む', () => {
+        const s = fresh(); C.applyAction(s, { type: 'arrive', id: 'b' }, t1); C.applyAction(s, { type: 'collect', id: 'b' }, t2);
+        assert(C.currentItem(s).id === 'c' && !s.route[0].arrivedAt, 'Cへ進みAは未記録');
+      });
+      test('R6 飛ばした項目を勝手に処理しない', () => {
+        const s = fresh(); C.applyAction(s, { type: 'collect', id: 'c' }, t2);
+        assert(!s.route[0].arrivedAt && !s.route[0].collectedAt && !s.route[0].skipped, 'A未記録');
+        assert(!s.route[1].arrivedAt && !s.route[1].collectedAt && !s.route[1].skipped, 'B未記録');
+      });
+      test('R7 再読み込み相当でも予定外後の巡回位置を維持', () => {
+        const s = fresh(); C.applyAction(s, { type: 'collect', id: 'a' }, t1); C.applyAction(s, { type: 'add-unplanned' }, t1);
+        const u = s.route.find(item => item.unplanned); C.applyAction(s, { type: 'collect', id: u.id }, t2);
+        const restored = C.normalizeState(JSON.parse(JSON.stringify(s)));
+        assert(restored.cursor === 1 && C.currentItem(restored).id === 'b', 'Bを維持');
+      });
+      test('R8 PWA再起動相当でもアンカーと巡回位置を維持', () => {
+        const s = fresh(); C.applyAction(s, { type: 'collect', id: 'a' }, t1); C.applyAction(s, { type: 'add-unplanned' }, t1);
+        const restored = C.normalizeState(JSON.parse(JSON.stringify(s)));
+        const u = restored.route.find(item => item.unplanned);
+        assert(u.anchorAfterId === 'a' && restored.cursor === 1 && C.displayRoute(restored)[1].id === u.id, '位置維持');
+      });
+      test('R9 旧版JSONを移行して通常予定へ復帰', () => {
+        const legacy = JSON.parse(JSON.stringify(fresh())); legacy.version = 1;
+        legacy.route[0].arrivedAt = t1.toISOString(); legacy.route[0].collectedAt = t2.toISOString();
+        legacy.route.push({ id: 'old-u', order: 4, type: 'サークル', placement: '予定外', name: '予定外 #1', memo: '', unplanned: true, arrivedAt: t2.toISOString(), collectedAt: t2.toISOString(), queueCount: '', skipped: false, skipReason: '不明', skipHistory: [] });
+        legacy.cursor = 3; legacy.unplannedCounter = 1;
+        const restored = C.normalizeState(legacy); const u = restored.route.find(item => item.unplanned);
+        assert(C.currentItem(restored).id === 'b' && u.anchorAfterId === 'a', '旧版移行');
+      });
+      test('R10 新版JSON復元とCSV出力が成立', () => {
+        const s = fresh(); C.applyAction(s, { type: 'collect', id: 'a' }, t1); C.applyAction(s, { type: 'add-unplanned' }, t1);
+        const restored = C.normalizeState(JSON.parse(JSON.stringify(s))); const csv = C.exportCsv(restored);
+        assert(restored.version === 2 && restored.route.find(item => item.unplanned).anchorAfterId === 'a', 'JSON');
+        assert(csv.includes('予定外 #1') && csv.includes('到着時刻'), 'CSV');
       });
 
       const result = document.getElementById('result');
