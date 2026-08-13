@@ -31,6 +31,7 @@
   <main>
     <section id="view-main" class="view" aria-labelledby="main-title">
       <h2 id="main-title" class="sr-only">現在の巡回</h2>
+      <div id="route-context" class="route-context" hidden></div>
 
       <div id="start-panel" class="start-panel" hidden>
         <p>記録を始める準備ができています。</p>
@@ -90,6 +91,21 @@
           CSVを選択
           <input id="csv-input" type="file" accept=".csv,text/csv">
         </label>
+      </section>
+
+      <section class="data-card">
+        <h3>C108分岐ルートを読み込む</h3>
+        <p>C108専用ルートJSONを選ぶと、共通区間後に4候補から選べます。現在の記録は置き換わります。</p>
+        <label class="file-button">
+          C108ルートJSONを選択
+          <input id="route-package-input" type="file" accept=".json,application/json">
+        </label>
+      </section>
+
+      <section id="branch-review-card" class="data-card" hidden>
+        <h3>現在のルート判断</h3>
+        <p id="branch-review-summary"></p>
+        <button id="review-branch" type="button" class="secondary-button">ルート判断を見直す</button>
       </section>
 
       <section class="data-card">
