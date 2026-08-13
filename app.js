@@ -101,7 +101,7 @@
 
   function itemHeading(item) {
     return `<div class="item-title-row">
-      <span class="order-badge">${escapeHtml(item.order)}</span>
+      <span class="order-badge">${escapeHtml(item.unplanned ? `外${item.unplannedSequence}` : item.order)}</span>
       <div><p class="placement">${escapeHtml(item.placement || item.type)}</p><h3>${escapeHtml(item.name)}</h3></div>
     </div>${item.memo ? `<p class="memo">${escapeHtml(item.memo)}</p>` : ''}`;
   }
@@ -142,7 +142,7 @@
 
     const next = Core.nextItems(state, current, 2);
     $('#next-list').innerHTML = next.length ? next.map(item => `<button type="button" class="next-item" data-jump-id="${escapeHtml(item.id)}">
-      <span class="next-order">${escapeHtml(item.order)}</span><span><b>${escapeHtml(item.placement || item.type)}</b>${escapeHtml(item.name)}</span><span aria-hidden="true">›</span>
+      <span class="next-order">${escapeHtml(item.unplanned ? `外${item.unplannedSequence}` : item.order)}</span><span><b>${escapeHtml(item.placement || item.type)}</b>${escapeHtml(item.name)}</span><span aria-hidden="true">›</span>
     </button>`).join('') : '<p class="muted next-empty">次の予定はありません</p>';
     const done = state.route.filter(item => item.collectedAt).length;
     $('#progress-label').textContent = `${done} / ${state.route.length} 回収・完了`;
@@ -156,7 +156,7 @@
     const labels = actionLabels(item);
     return `<details class="route-card status-${status}" data-status="${status}" data-item-id="${escapeHtml(item.id)}">
       <summary>
-        <span class="order-badge">${escapeHtml(item.order)}</span>
+        <span class="order-badge">${escapeHtml(item.unplanned ? `外${item.unplannedSequence}` : item.order)}</span>
         <span class="route-summary"><b>${escapeHtml(item.placement || item.type)}</b><strong>${escapeHtml(item.name)}</strong><small>${statusLabel(item)}</small></span>
         <span class="details-arrow" aria-hidden="true">⌄</span>
       </summary>
@@ -183,7 +183,7 @@
 
   function renderRoute() {
     const openIds = new Set($$('.route-card[open]').map(card => card.dataset.itemId));
-    let items = state.route;
+    let items = Core.displayRoute(state);
     if (routeFilter === 'open') items = items.filter(item => !item.collectedAt && !item.skipped);
     if (routeFilter === 'done') items = items.filter(item => item.collectedAt);
     if (routeFilter === 'skipped') items = items.filter(item => item.skipped);

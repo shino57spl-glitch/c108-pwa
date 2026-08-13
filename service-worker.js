@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'c108-route-recorder-v2';
+const CACHE_NAME = 'c108-route-recorder-v3';
 const APP_SHELL = [
   './',
   './index.html',

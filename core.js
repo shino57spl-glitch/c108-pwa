@@ -1,7 +1,7 @@
 (function (global) {
   'use strict';
 
-  const STORAGE_VERSION = 1;
+  const STORAGE_VERSION = 2;
   const SKIP_REASONS = ['不明', '後回し', '完売'];
   const MAX_UNDO = 20;
 
@@ -15,11 +15,14 @@
 
   function normalizeRoute(rows) {
     const used = new Set();
+    let unplannedSequence = 0;
     return rows.map((row, index) => {
       let id = String(row.id || '').trim() || makeId('route', index + 1);
       while (used.has(id)) id = `${id}-${index + 1}`;
       used.add(id);
       const orderNumber = Number(row.order);
+      const unplanned = Boolean(row.unplanned);
+      if (unplanned) unplannedSequence += 1;
       return {
         id,
         order: Number.isFinite(orderNumber) ? orderNumber : index + 1,
@@ -27,7 +30,9 @@
         placement: String(row.placement || '').trim(),
         name: String(row.name || `項目 ${index + 1}`).trim() || `項目 ${index + 1}`,
         memo: String(row.memo || '').trim(),
-        unplanned: Boolean(row.unplanned),
+        unplanned,
+        anchorAfterId: unplanned && row.anchorAfterId != null ? String(row.anchorAfterId) : null,
+        unplannedSequence: unplanned ? (Number(row.unplannedSequence) || unplannedSequence) : 0,
         arrivedAt: row.arrivedAt || null,
         collectedAt: row.collectedAt || null,
         queueCount: row.queueCount === 0 || row.queueCount ? String(row.queueCount) : '',
@@ -54,15 +59,74 @@
 
   function normalizeState(input) {
     if (!input || !Array.isArray(input.route)) throw new Error('有効な巡回データではありません。');
+    const legacyUnplannedIds = new Set(input.route
+      .filter(row => row && row.unplanned && !Object.prototype.hasOwnProperty.call(row, 'anchorAfterId'))
+      .map(row => String(row.id || '')));
     const state = createState(input.route);
     state.startedAt = input.startedAt || null;
     state.activeItemId = input.activeItemId || null;
-    state.cursor = Number.isInteger(input.cursor) ? Math.max(0, input.cursor) : 0;
+    state.cursor = normalizeCursor(input, state.route, state.activeItemId);
     state.unplannedCounter = Number(input.unplannedCounter) || 0;
+    migrateLegacyAnchors(state.route, legacyUnplannedIds, state.cursor);
     state.undo = Array.isArray(input.undo) ? input.undo.slice(-MAX_UNDO) : [];
     state.lastAction = input.lastAction || null;
     state.updatedAt = input.updatedAt || nowIso();
     return state;
+  }
+
+  function plannedItems(stateOrRoute) {
+    const route = Array.isArray(stateOrRoute) ? stateOrRoute : stateOrRoute.route;
+    return route.filter(item => !item.unplanned);
+  }
+
+  function normalizeCursor(input, route, activeItemId) {
+    const planned = plannedItems(route);
+    const activeIndex = planned.findIndex(item => item.id === activeItemId);
+    if (activeIndex >= 0) return activeIndex;
+    const rawCursor = Number.isInteger(input.cursor) ? Math.max(0, input.cursor) : 0;
+    if (Number(input.version) >= 2) return Math.min(rawCursor, planned.length);
+    const rawAtCursor = input.route[rawCursor];
+    if (rawCursor <= planned.length && (!rawAtCursor || !rawAtCursor.unplanned)) return rawCursor;
+    const firstUnresolved = planned.findIndex(item => !item.collectedAt && !item.skipped);
+    return firstUnresolved >= 0 ? firstUnresolved : planned.length;
+  }
+
+  function migrateLegacyAnchors(route, legacyIds, cursor) {
+    if (!legacyIds.size) return;
+    const planned = plannedItems(route);
+    route.filter(item => item.unplanned && legacyIds.has(item.id)).forEach(item => {
+      const time = item.arrivedAt ? new Date(item.arrivedAt).getTime() : NaN;
+      let best = null;
+      let bestTime = -Infinity;
+      if (Number.isFinite(time)) {
+        planned.forEach(candidate => {
+          const candidateTime = new Date(candidate.collectedAt || candidate.arrivedAt || 0).getTime();
+          if (candidateTime <= time && candidateTime > bestTime) {
+            best = candidate;
+            bestTime = candidateTime;
+          }
+        });
+      }
+      item.anchorAfterId = best ? best.id : (cursor > 0 && planned[cursor - 1] ? planned[cursor - 1].id : null);
+    });
+  }
+
+  function displayRoute(state) {
+    const planned = plannedItems(state);
+    const unplanned = state.route.filter(item => item.unplanned)
+      .slice().sort((a, b) => a.unplannedSequence - b.unplannedSequence);
+    const byAnchor = new Map();
+    unplanned.forEach(item => {
+      const anchor = planned.some(candidate => candidate.id === item.anchorAfterId) ? item.anchorAfterId : null;
+      if (!byAnchor.has(anchor)) byAnchor.set(anchor, []);
+      byAnchor.get(anchor).push(item);
+    });
+    const result = [...(byAnchor.get(null) || [])];
+    planned.forEach(item => {
+      result.push(item);
+      result.push(...(byAnchor.get(item.id) || []));
+    });
+    return result;
   }
 
   function snapshot(state) {
@@ -76,11 +140,12 @@
   }
 
   function restoreSnapshot(state, saved) {
-    state.startedAt = saved.startedAt || null;
-    state.activeItemId = saved.activeItemId || null;
-    state.cursor = Number.isInteger(saved.cursor) ? saved.cursor : 0;
-    state.unplannedCounter = Number(saved.unplannedCounter) || 0;
-    state.route = normalizeRoute(saved.route || []);
+    const restored = normalizeState({ ...saved, version: STORAGE_VERSION, undo: [] });
+    state.startedAt = restored.startedAt;
+    state.activeItemId = restored.activeItemId;
+    state.cursor = restored.cursor;
+    state.unplannedCounter = restored.unplannedCounter;
+    state.route = restored.route;
     state.updatedAt = nowIso();
     return state;
   }
@@ -124,28 +189,28 @@
         label = '巡回開始';
         break;
       case 'arrive': {
-        const { item, index } = findItem(state, action.id);
+        const { item } = findItem(state, action.id);
         ensureStarted(state, time);
         item.arrivedAt = time;
         item.skipped = false;
         state.activeItemId = item.id;
-        state.cursor = Math.max(state.cursor, index);
+        if (!item.unplanned) state.cursor = plannedItems(state).findIndex(candidate => candidate.id === item.id);
         label = `${item.name} 到着`;
         break;
       }
       case 'collect': {
-        const { item, index } = findItem(state, action.id);
+        const { item } = findItem(state, action.id);
         ensureStarted(state, time);
         if (!item.arrivedAt) item.arrivedAt = time;
         item.collectedAt = time;
         item.skipped = false;
         if (state.activeItemId === item.id) state.activeItemId = null;
-        state.cursor = Math.max(state.cursor, index + 1);
+        if (!item.unplanned) state.cursor = plannedItems(state).findIndex(candidate => candidate.id === item.id) + 1;
         label = `${item.name} 回収`;
         break;
       }
       case 'skip': {
-        const { item, index } = findItem(state, action.id);
+        const { item } = findItem(state, action.id);
         ensureStarted(state, time);
         if (!item.skipped) {
           item.skipReason = '不明';
@@ -154,7 +219,7 @@
         }
         item.skipped = true;
         if (state.activeItemId === item.id) state.activeItemId = null;
-        state.cursor = Math.max(state.cursor, index + 1);
+        if (!item.unplanned) state.cursor = plannedItems(state).findIndex(candidate => candidate.id === item.id) + 1;
         label = `${item.name} スキップ`;
         break;
       }
@@ -208,6 +273,8 @@
         ensureStarted(state, time);
         state.unplannedCounter += 1;
         const order = state.route.reduce((max, item) => Math.max(max, item.order), 0) + 1;
+        const planned = plannedItems(state);
+        const anchorAfterId = state.cursor > 0 && planned[state.cursor - 1] ? planned[state.cursor - 1].id : null;
         const item = normalizeRoute([{
           id: makeId('unplanned', state.unplannedCounter),
           order,
@@ -216,11 +283,12 @@
           name: `予定外 #${state.unplannedCounter}`,
           memo: '帰宅後に詳細を復元',
           unplanned: true,
+          anchorAfterId,
+          unplannedSequence: state.unplannedCounter,
           arrivedAt: time
         }])[0];
         state.route.push(item);
         state.activeItemId = item.id;
-        state.cursor = state.route.length - 1;
         label = `${item.name} 到着`;
         break;
       }
@@ -254,8 +322,9 @@
       const active = state.route.find(item => item.id === state.activeItemId);
       if (active && !active.collectedAt && !active.skipped) return active;
     }
-    for (let i = Math.min(state.cursor, state.route.length); i < state.route.length; i += 1) {
-      const item = state.route[i];
+    const planned = plannedItems(state);
+    for (let i = Math.min(state.cursor, planned.length); i < planned.length; i += 1) {
+      const item = planned[i];
       if (!item.collectedAt && !item.skipped) return item;
     }
     return null;
@@ -263,8 +332,10 @@
 
   function nextItems(state, current, limit) {
     const count = limit || 2;
-    const start = current ? state.route.findIndex(item => item.id === current.id) + 1 : state.cursor;
-    return state.route.slice(Math.max(0, start)).filter(item => !item.collectedAt && !item.skipped).slice(0, count);
+    const planned = plannedItems(state);
+    const currentIndex = current && !current.unplanned ? planned.findIndex(item => item.id === current.id) : -1;
+    const start = currentIndex >= 0 ? currentIndex + 1 : state.cursor;
+    return planned.slice(Math.max(0, start)).filter(item => !item.collectedAt && !item.skipped).slice(0, count);
   }
 
   function parseCsv(text) {
@@ -330,7 +401,7 @@
 
   global.C108Core = {
     STORAGE_VERSION, SKIP_REASONS, MAX_UNDO, normalizeRoute, createState, normalizeState,
-    snapshot, restoreSnapshot, applyAction, undo, itemStatus, currentItem, nextItems,
+    snapshot, restoreSnapshot, applyAction, undo, itemStatus, currentItem, nextItems, displayRoute,
     parseCsv, exportCsv, nowIso
   };
 })(typeof window !== 'undefined' ? window : globalThis);
