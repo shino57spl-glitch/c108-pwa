@@ -151,6 +151,7 @@
   function renderMain() {
     const current = Core.currentItem(state);
     const branch = Core.branchInfo(state);
+    const visibleRoute = Core.displayRoute(state);
     const context = $('#route-context');
     context.hidden = !branch;
     if (branch) context.innerHTML = `<span>${escapeHtml(branch.eventName)}</span><strong>${escapeHtml(branch.selected ? branch.selected.routeName : '共通区間')}</strong>`;
@@ -159,7 +160,7 @@
     if (branch && (branch.pending || branchReviewOpen)) section.innerHTML = branchCard(branch);
     else if (current) section.innerHTML = currentCard(current);
     else {
-      const unresolved = state.route.filter(item => !item.collectedAt && !item.skipped).length;
+      const unresolved = visibleRoute.filter(item => !item.collectedAt && !item.skipped).length;
       section.innerHTML = `<div class="empty-state"><strong>${unresolved ? '後続の予定はありません' : '予定ルートを完走しました'}</strong>
         <p>${unresolved ? `前方に未記録が${unresolved}件あります。全ルートから再開できます。` : '必要なら予定外到着を記録できます。'}</p></div>`;
     }
@@ -168,7 +169,6 @@
     $('#next-list').innerHTML = next.length ? next.map(item => `<button type="button" class="next-item" data-jump-id="${escapeHtml(item.id)}">
       <span class="next-order">${escapeHtml(displayOrder(item))}</span><span><b>${escapeHtml(item.placement || item.type)}</b>${escapeHtml(item.name)}</span><span aria-hidden="true">›</span>
     </button>`).join('') : '<p class="muted next-empty">次の予定はありません</p>';
-    const visibleRoute = Core.displayRoute(state);
     const done = visibleRoute.filter(item => item.collectedAt).length;
     $('#progress-label').textContent = `${done} / ${visibleRoute.length} 回収・完了`;
     const lastUndo = state.undo[state.undo.length - 1];

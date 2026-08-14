@@ -452,9 +452,11 @@
   }
 
   function undo(state) {
-    const entry = state.undo.pop();
+    const remainingUndo = state.undo.slice(0, -1);
+    const entry = state.undo[state.undo.length - 1];
     if (!entry) return null;
     restoreSnapshot(state, entry.saved);
+    state.undo = remainingUndo;
     state.lastAction = `取消: ${entry.label}`;
     return entry.label;
   }
